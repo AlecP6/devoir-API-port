@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réservations - Port de Plaisance Russell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <h1>🚢 Port de Plaisance Russell</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Tableau de bord</a></li>
+          <li><a href="/catways">Catways</a></li>
+          <li><a href="/reservations">Réservations</a></li>
+          <li><a href="/users-manage">Utilisateurs</a></li>
+          <li><a href="/api-docs">API Docs</a></li>
+          <li><a href="/logout-web">Déconnexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="/dashboard" class="back-link">← Retour au tableau de bord</a>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>📅 Liste des Réservations (<%= reservations.length %>)</h2>
+        <a href="/reservations/new" class="btn btn-success">+ Nouvelle réservation</a>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Catway</th>
+            <th>Client</th>
+            <th>Bateau</th>
+            <th>Date début</th>
+            <th>Date fin</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% reservations.forEach(reservation => {
+            const now = new Date();
+            const start = new Date(reservation.startDate);
+            const end = new Date(reservation.endDate);
+            let status = 'À venir';
+            let badgeClass = 'badge-info';
+
+            if (now >= start && now <= end) {
+              status = 'En cours';
+              badgeClass = 'badge-success';
+            } else if (now > end) {
+              status = 'Terminée';
+              badgeClass = 'badge-warning';
+            }
+          %>
+            <tr>
+              <td><strong>#<%= reservation.catwayNumber %></strong></td>
+              <td><%= reservation.clientName %></td>
+              <td><%= reservation.boatName %></td>
+              <td><%= start.toLocaleDateString('fr-FR') %></td>
+              <td><%= end.toLocaleDateString('fr-FR') %></td>
+              <td><span class="badge <%= badgeClass %>"><%= status %></span></td>
+              <td>
+                <div class="actions">
+                  <a href="/reservations/<%= reservation._id %>" class="btn action-btn btn-primary">Voir</a>
+                  <a href="/reservations/<%= reservation._id %>/edit" class="btn action-btn btn-secondary">Modifier</a>
+                  <button onclick="deleteReservation('<%= reservation._id %>', <%= reservation.catwayNumber %>)" class="btn action-btn btn-danger">Supprimer</button>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    async function deleteReservation(id, catwayNumber) {
+      if (!confirm('Êtes-vous sûr de vouloir supprimer cette réservation ?')) return;
+
+      try {
+        const response = await fetch(`/catways/${catwayNumber}/reservations/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert('Réservation supprimée avec succès');
+          window.location.reload();
+        } else {
+          alert('Erreur: ' + data.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de la suppression');
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
+

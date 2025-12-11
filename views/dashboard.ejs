@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord - Port de Plaisance Russell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <h1>🚢 Port de Plaisance Russell</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Tableau de bord</a></li>
+          <li><a href="/catways">Catways</a></li>
+          <li><a href="/reservations">Réservations</a></li>
+          <li><a href="/users-manage">Utilisateurs</a></li>
+          <li><a href="/api-docs">API Docs</a></li>
+          <li><a href="/logout-web">Déconnexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="dashboard-header">
+      <h1>Tableau de bord</h1>
+      <div class="user-info">
+        <p><strong>Utilisateur:</strong> <%= user.username %> (<%= user.email %>)</p>
+        <p><strong>Date:</strong> <%= currentDate %></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Réservations en cours</h2>
+
+      <% if (activeReservations.length === 0) { %>
+        <p style="color: #7f8c8d; text-align: center; padding: 20px;">Aucune réservation en cours</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>Catway N°</th>
+              <th>Client</th>
+              <th>Bateau</th>
+              <th>Date début</th>
+              <th>Date fin</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% activeReservations.forEach(reservation => { %>
+              <tr>
+                <td><strong>#<%= reservation.catwayNumber %></strong></td>
+                <td><%= reservation.clientName %></td>
+                <td><%= reservation.boatName %></td>
+                <td><%= new Date(reservation.startDate).toLocaleDateString('fr-FR') %></td>
+                <td><%= new Date(reservation.endDate).toLocaleDateString('fr-FR') %></td>
+                <td>
+                  <div class="actions">
+                    <a href="/reservations/<%= reservation._id %>" class="btn action-btn btn-primary">Voir</a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <h2>🔗 Liens rapides</h2>
+      <div class="btn-group">
+        <a href="/catways" class="btn btn-primary">Gérer les catways</a>
+        <a href="/reservations" class="btn btn-primary">Gérer les réservations</a>
+        <a href="/users-manage" class="btn btn-primary">Gérer les utilisateurs</a>
+        <a href="/api-docs" class="btn btn-secondary">Documentation API</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+

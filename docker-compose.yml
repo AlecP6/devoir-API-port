@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: russell-port-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: russell-port
+
+  app:
+    build: .
+    container_name: russell-port-app
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongodb
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/russell-port
+      JWT_SECRET: ${JWT_SECRET:-russell_port_jwt_secret_key_2024}
+      SESSION_SECRET: ${SESSION_SECRET:-russell_port_session_secret_key_2024}
+      PORT: 3000
+      NODE_ENV: production
+    volumes:
+      - ./catways.json:/app/catways.json
+      - ./reservations.json:/app/reservations.json
+
+volumes:
+  mongodb_data:
+

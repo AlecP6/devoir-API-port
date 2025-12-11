@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Utilisateurs - Port de Plaisance Russell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <h1>🚢 Port de Plaisance Russell</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Tableau de bord</a></li>
+          <li><a href="/catways">Catways</a></li>
+          <li><a href="/reservations">Réservations</a></li>
+          <li><a href="/users-manage">Utilisateurs</a></li>
+          <li><a href="/api-docs">API Docs</a></li>
+          <li><a href="/logout-web">Déconnexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="/dashboard" class="back-link">← Retour au tableau de bord</a>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>👥 Liste des Utilisateurs (<%= users.length %>)</h2>
+        <a href="/users-manage/new" class="btn btn-success">+ Nouvel utilisateur</a>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Nom d'utilisateur</th>
+            <th>Email</th>
+            <th>Créé le</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(user => { %>
+            <tr>
+              <td><strong><%= user.username %></strong></td>
+              <td><%= user.email %></td>
+              <td><%= new Date(user.createdAt).toLocaleDateString('fr-FR') %></td>
+              <td>
+                <div class="actions">
+                  <a href="/users-manage/<%= user._id %>" class="btn action-btn btn-primary">Voir</a>
+                  <a href="/users-manage/<%= user._id %>/edit" class="btn action-btn btn-secondary">Modifier</a>
+                  <button onclick="deleteUser('<%= user.email %>')" class="btn action-btn btn-danger">Supprimer</button>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    async function deleteUser(email) {
+      if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) return;
+
+      try {
+        const response = await fetch(`/users/${encodeURIComponent(email)}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert('Utilisateur supprimé avec succès');
+          window.location.reload();
+        } else {
+          alert('Erreur: ' + data.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de la suppression');
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
+

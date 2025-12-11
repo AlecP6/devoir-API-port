@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation API - Port de Plaisance Russell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <h1>🚢 Port de Plaisance Russell</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Tableau de bord</a></li>
+          <li><a href="/catways">Catways</a></li>
+          <li><a href="/reservations">Réservations</a></li>
+          <li><a href="/users-manage">Utilisateurs</a></li>
+          <li><a href="/api-docs">API Docs</a></li>
+          <li><a href="/logout-web">Déconnexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="api-doc">
+      <h1>📚 Documentation de l'API</h1>
+
+      <p>
+        Bienvenue dans la documentation de l'API du Port de Plaisance Russell.
+        Cette API REST permet de gérer les catways, les réservations et les utilisateurs.
+      </p>
+
+      <h2>🔐 Authentification</h2>
+
+      <p>
+        L'API utilise deux méthodes d'authentification :
+      </p>
+      <ul>
+        <li><strong>Sessions</strong> : Pour l'interface web</li>
+        <li><strong>JWT (JSON Web Tokens)</strong> : Pour les requêtes API externes</li>
+      </ul>
+
+      <h3>Connexion</h3>
+
+      <div class="endpoint">
+        <span class="method method-post">POST</span>
+        <code>/login</code>
+        <p><strong>Description :</strong> Authentifier un utilisateur et obtenir un token JWT</p>
+        <p><strong>Body (JSON) :</strong></p>
+        <pre><code>{
+  "email": "admin@russell-port.fr",
+  "password": "admin123"
+}</code></pre>
+        <p><strong>Réponse réussie (200) :</strong></p>
+        <pre><code>{
+  "success": true,
+  "message": "Connexion réussie",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "...",
+    "username": "Administrateur",
+    "email": "admin@russell-port.fr"
+  }
+}</code></pre>
+      </div>
+
+      <h3>Déconnexion</h3>
+
+      <div class="endpoint">
+        <span class="method method-get">GET</span>
+        <code>/logout</code>
+        <p><strong>Description :</strong> Déconnecter l'utilisateur actuel</p>
+      </div>
+
+      <h3>Utilisation du token</h3>
+
+      <p>Pour les requêtes API suivantes, incluez le token JWT dans le header Authorization :</p>
+      <pre><code>Authorization: Bearer &lt;votre_token_jwt&gt;</code></pre>
+
+      <h2>⚓ Gestion des Catways</h2>
+
+      <h3>Lister tous les catways</h3>
+
+      <div class="endpoint">
+        <span class="method method-get">GET</span>
+        <code>/catways</code>
+        <p><strong>Description :</strong> Récupère la liste de tous les catways</p>
+        <p><strong>Réponse réussie (200) :</strong></p>
+        <pre><code>{
+  "success": true,
+  "data": [
+    {
+      "_id": "...",
+      "catwayNumber": 1,
+      "catwayType": "short",
+      "catwayState": "bon état",
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    },
+    ...
+  ],
+  "count": 24
+}</code></pre>
+      </div>
+
+      <h3>Obtenir un catway spécifique</h3>
+
+      <div class="endpoint">
+        <span class="method method-get">GET</span>
+        <code>/catways/:id</code>
+        <p><strong>Description :</strong> Récupère les détails d'un catway par son numéro</p>
+        <p><strong>Paramètres :</strong></p>
+        <ul>
+          <li><code>id</code> : Numéro du catway</li>
+        </ul>
+        <p><strong>Exemple :</strong> <code>GET /catways/1</code></p>
+      </div>
+
+      <h3>Créer un catway</h3>
+
+      <div class="endpoint">
+        <span class="method method-post">POST</span>
+        <code>/catways</code>
+        <p><strong>Description :</strong> Crée un nouveau catway</p>
+        <p><strong>Body (JSON) :</strong></p>
+        <pre><code>{
+  "catwayNumber": 25,
+  "catwayType": "long",
+  "catwayState": "bon état"
+}</code></pre>
+        <p><strong>Validation :</strong></p>
+        <ul>
+          <li><code>catwayNumber</code> : Nombre entier positif unique (requis)</li>
+          <li><code>catwayType</code> : "long" ou "short" (requis)</li>
+          <li><code>catwayState</code> : Texte (requis, par défaut "bon état")</li>
+        </ul>
+      </div>
+
+      <h3>Modifier un catway</h3>
+
+      <div class="endpoint">
+        <span class="method method-put">PUT</span>
+        <code>/catways/:id</code>
+        <p><strong>Description :</strong> Modifie l'état d'un catway (le numéro et le type ne sont pas modifiables)</p>
+        <p><strong>Paramètres :</strong></p>
+        <ul>
+          <li><code>id</code> : Numéro du catway</li>
+        </ul>
+        <p><strong>Body (JSON) :</strong></p>
+        <pre><code>{
+  "catwayState": "En cours de réparation"
+}</code></pre>
+      </div>
+
+      <h3>Supprimer un catway</h3>
+
+      <div class="endpoint">
+        <span class="method method-delete">DELETE</span>
+        <code>/catways/:id</code>
+        <p><strong>Description :</strong> Supprime un catway (impossible s'il a des réservations)</p>
+        <p><strong>Paramètres :</strong></p>
+        <ul>
+          <li><code>id</code> : Numéro du catway</li>
+        </ul>
+      </div>
+
+      <h2>📅 Gestion des Réservations</h2>
+
+      <h3>Lister les réservations d'un catway</h3>
+
+      <div class="endpoint">
+        <span class="method method-get">GET</span>
+        <code>/catways/:id/reservations</code>
+        <p><strong>Description :</strong> Récupère toutes les réservations d'un catway spécifique</p>
+        <p><strong>Paramètres :</strong></p>
+        <ul>
+          <li><code>id</code> : Numéro du catway</li>
+        </ul>
+        <p><strong>Exemple :</strong> <code>GET /catways/1/reservations</code></p>
+      </div>
+
+      <h3>Obtenir une réservation spécifique</h3>
+
+      <div class="endpoint">
+        <span class="method method-get">GET</span>
+        <code>/catways/:id/reservations/:idReservation</code>
+        <p><strong>Description :</strong> Récupère les détails d'une réservation</p>
+        <p><strong>Paramètres :</strong></p>
+        <ul>
+          <li><code>id</code> : Numéro du catway</li>
+          <li><code>idReservation</code> : ID de la réservation (MongoDB ObjectId)</li>
+        </ul>
+      </div>
+
+      <h3>Créer une réservation</h3>
+
+      <div class="endpoint">
+        <span class="method method-post">POST</span>
+        <code>/catways/:id/reservations</code>
+        <p><strong>Description :</strong> Crée une nouvelle réservation pour un catway</p>
+        <p><strong>Paramètres :</strong></p>
+        <ul>
+          <li><code>id</code> : Numéro du catway</li>
+        </ul>
+        <p><strong>Body (JSON) :</strong></p>
+        <pre><code>{
+  "clientName": "Jean Dupont",
+  "boatName": "L'Aventurier",
+  "startDate": "2024-12-15T10:00:00Z",
+  "endDate": "2024-12-20T18:00:00Z"
+}</code></pre>
+        <p><strong>Validation :</strong></p>
+        <ul>
+          <li>Le catway doit exister</li>
+          <li>La date de fin doit être postérieure à la date de début</li>
+          <li>Aucun conflit avec d'autres réservations</li>
+        </ul>
+      </div>
+
+      <h3>Modifier une réservation</h3>
+
+      <div class="endpoint">
+        <span class="method method-put">PUT</span>
+        <code>/catways/:id/reservations/:idReservation</code>
+        <p><strong>Description :</strong> Modifie une réservation existante</p>
+        <p><strong>Body (JSON) :</strong></p>
+        <pre><code>{
+  "clientName": "Jean Dupont",
+  "boatName": "L'Aventurier II",
+  "startDate": "2024-12-16T10:00:00Z",
+  "endDate": "2024-12-21T18:00:00Z"
+}</code></pre>
+      </div>
+
+      <h3>Supprimer une réservation</h3>
+
+      <div class="endpoint">
+        <span class="method method-delete">DELETE</span>
+        <code>/catways/:id/reservations/:idReservation</code>
+        <p><strong>Description :</strong> Supprime une réservation</p>
+      </div>
+
+      <h2>👥 Gestion des Utilisateurs</h2>
+
+      <h3>Lister tous les utilisateurs</h3>
+
+      <div class="endpoint">
+        <span class="method method-get">GET</span>
+        <code>/users</code>
+        <p><strong>Description :</strong> Récupère la liste de tous les utilisateurs</p>
+      </div>
+
+      <h3>Obtenir un utilisateur spécifique</h3>
+
+      <div class="endpoint">
+        <span class="method method-get">GET</span>
+        <code>/users/:email</code>
+        <p><strong>Description :</strong> Récupère les détails d'un utilisateur par email</p>
+        <p><strong>Exemple :</strong> <code>GET /users/admin@russell-port.fr</code></p>
+      </div>
+
+      <h3>Créer un utilisateur</h3>
+
+      <div class="endpoint">
+        <span class="method method-post">POST</span>
+        <code>/users</code>
+        <p><strong>Description :</strong> Crée un nouvel utilisateur</p>
+        <p><strong>Body (JSON) :</strong></p>
+        <pre><code>{
+  "username": "Jean Dupont",
+  "email": "jean.dupont@example.com",
+  "password": "motdepasse123"
+}</code></pre>
+        <p><strong>Validation :</strong></p>
+        <ul>
+          <li><code>username</code> : Minimum 3 caractères (requis)</li>
+          <li><code>email</code> : Email valide et unique (requis)</li>
+          <li><code>password</code> : Minimum 6 caractères (requis)</li>
+        </ul>
+      </div>
+
+      <h3>Modifier un utilisateur</h3>
+
+      <div class="endpoint">
+        <span class="method method-put">PUT</span>
+        <code>/users/:email</code>
+        <p><strong>Description :</strong> Modifie un utilisateur existant</p>
+        <p><strong>Body (JSON) :</strong></p>
+        <pre><code>{
+  "username": "Jean Dupont",
+  "email": "nouveau.email@example.com",
+  "password": "nouveaumotdepasse"
+}</code></pre>
+        <p><strong>Note :</strong> Tous les champs sont optionnels</p>
+      </div>
+
+      <h3>Supprimer un utilisateur</h3>
+
+      <div class="endpoint">
+        <span class="method method-delete">DELETE</span>
+        <code>/users/:email</code>
+        <p><strong>Description :</strong> Supprime un utilisateur</p>
+      </div>
+
+      <h2>📋 Codes de réponse HTTP</h2>
+
+      <ul>
+        <li><strong>200 OK</strong> : Requête réussie</li>
+        <li><strong>201 Created</strong> : Ressource créée avec succès</li>
+        <li><strong>400 Bad Request</strong> : Données invalides</li>
+        <li><strong>401 Unauthorized</strong> : Authentification requise ou invalide</li>
+        <li><strong>404 Not Found</strong> : Ressource non trouvée</li>
+        <li><strong>500 Internal Server Error</strong> : Erreur serveur</li>
+      </ul>
+
+      <h2>🔄 Format des réponses</h2>
+
+      <p>Toutes les réponses de l'API sont au format JSON :</p>
+
+      <h3>Réponse réussie</h3>
+      <pre><code>{
+  "success": true,
+  "message": "Message de confirmation",
+  "data": { /* données */ }
+}</code></pre>
+
+      <h3>Réponse d'erreur</h3>
+      <pre><code>{
+  "success": false,
+  "message": "Description de l'erreur"
+}</code></pre>
+
+      <h2>💡 Exemples d'utilisation</h2>
+
+      <h3>Exemple avec cURL</h3>
+      <pre><code># Connexion
+curl -X POST http://localhost:3000/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@russell-port.fr","password":"admin123"}'
+
+# Lister les catways (avec token)
+curl -X GET http://localhost:3000/catways \
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+
+# Créer une réservation
+curl -X POST http://localhost:3000/catways/1/reservations \
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "clientName":"Jean Dupont",
+    "boatName":"Aventure",
+    "startDate":"2024-12-15T10:00:00Z",
+    "endDate":"2024-12-20T18:00:00Z"
+  }'</code></pre>
+
+      <h3>Exemple avec JavaScript (Fetch API)</h3>
+      <pre><code>// Connexion
+const loginResponse = await fetch('http://localhost:3000/login', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    email: 'admin@russell-port.fr',
+    password: 'admin123'
+  })
+});
+const { token } = await loginResponse.json();
+
+// Lister les catways
+const catwaysResponse = await fetch('http://localhost:3000/catways', {
+  headers: { 'Authorization': `Bearer ${token}` }
+});
+const catways = await catwaysResponse.json();</code></pre>
+
+      <div style="margin-top: 40px; padding: 20px; background: #d6eaf8; border-radius: 5px;">
+        <p style="margin: 0;"><strong>ℹ️ Besoin d'aide ?</strong></p>
+        <p style="margin: 10px 0 0 0;">
+          Pour toute question ou problème avec l'API, contactez l'équipe de développement.
+        </p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+

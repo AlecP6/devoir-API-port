@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= reservation ? 'Modifier' : 'Nouvelle' %> Réservation - Port de Plaisance Russell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <h1>🚢 Port de Plaisance Russell</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Tableau de bord</a></li>
+          <li><a href="/catways">Catways</a></li>
+          <li><a href="/reservations">Réservations</a></li>
+          <li><a href="/users-manage">Utilisateurs</a></li>
+          <li><a href="/api-docs">API Docs</a></li>
+          <li><a href="/logout-web">Déconnexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="/reservations" class="back-link">← Retour à la liste des réservations</a>
+
+    <div class="card">
+      <h2>📅 <%= reservation ? 'Modifier la réservation' : 'Nouvelle réservation' %></h2>
+
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+
+      <form id="reservationForm">
+        <div class="form-group">
+          <label for="catwayNumber">Catway *</label>
+          <select id="catwayNumber" name="catwayNumber" required>
+            <option value="">Sélectionner un catway</option>
+            <% catways.forEach(catway => { %>
+              <option value="<%= catway.catwayNumber %>"
+                <%= reservation && reservation.catwayNumber === catway.catwayNumber ? 'selected' : '' %>>
+                Catway #<%= catway.catwayNumber %> (<%= catway.catwayType === 'long' ? 'Long' : 'Court' %>) - <%= catway.catwayState %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="clientName">Nom du client *</label>
+          <input
+            type="text"
+            id="clientName"
+            name="clientName"
+            value="<%= reservation ? reservation.clientName : '' %>"
+            required
+            placeholder="Nom complet du client"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="boatName">Nom du bateau *</label>
+          <input
+            type="text"
+            id="boatName"
+            name="boatName"
+            value="<%= reservation ? reservation.boatName : '' %>"
+            required
+            placeholder="Nom du bateau"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">Date de début *</label>
+          <input
+            type="datetime-local"
+            id="startDate"
+            name="startDate"
+            value="<%= reservation ? new Date(reservation.startDate).toISOString().slice(0, 16) : '' %>"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">Date de fin *</label>
+          <input
+            type="datetime-local"
+            id="endDate"
+            name="endDate"
+            value="<%= reservation ? new Date(reservation.endDate).toISOString().slice(0, 16) : '' %>"
+            required
+          >
+        </div>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn-success">
+            <%= reservation ? 'Enregistrer les modifications' : 'Créer la réservation' %>
+          </button>
+          <a href="/reservations" class="btn btn-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('reservationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+        catwayNumber: parseInt(document.getElementById('catwayNumber').value),
+        clientName: document.getElementById('clientName').value,
+        boatName: document.getElementById('boatName').value,
+        startDate: new Date(document.getElementById('startDate').value).toISOString(),
+        endDate: new Date(document.getElementById('endDate').value).toISOString()
+      };
+
+      const isEdit = <%= reservation ? 'true' : 'false' %>;
+      const reservationId = '<%= reservation ? reservation._id : '' %>';
+
+      const url = isEdit
+        ? `/catways/${formData.catwayNumber}/reservations/${reservationId}`
+        : `/catways/${formData.catwayNumber}/reservations`;
+      const method = isEdit ? 'PUT' : 'POST';
+
+      try {
+        const response = await fetch(url, {
+          method: method,
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert(data.message);
+          window.location.href = '/reservations';
+        } else {
+          alert('Erreur: ' + data.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de l\'enregistrement');
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
+

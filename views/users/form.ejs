@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= user ? 'Modifier' : 'Nouvel' %> Utilisateur - Port de Plaisance Russell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <h1>🚢 Port de Plaisance Russell</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Tableau de bord</a></li>
+          <li><a href="/catways">Catways</a></li>
+          <li><a href="/reservations">Réservations</a></li>
+          <li><a href="/users-manage">Utilisateurs</a></li>
+          <li><a href="/api-docs">API Docs</a></li>
+          <li><a href="/logout-web">Déconnexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="/users-manage" class="back-link">← Retour à la liste des utilisateurs</a>
+
+    <div class="card">
+      <h2>👤 <%= user ? 'Modifier l\'utilisateur' : 'Nouvel utilisateur' %></h2>
+
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+
+      <form id="userForm">
+        <div class="form-group">
+          <label for="username">Nom d'utilisateur *</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            value="<%= user ? user.username : '' %>"
+            required
+            minlength="3"
+            placeholder="Nom d'utilisateur (min. 3 caractères)"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value="<%= user ? user.email : '' %>"
+            required
+            placeholder="exemple@email.fr"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mot de passe <%= user ? '(laisser vide pour ne pas changer)' : '*' %></label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            <%= user ? '' : 'required' %>
+            minlength="6"
+            placeholder="<%= user ? 'Nouveau mot de passe (optionnel)' : 'Mot de passe (min. 6 caractères)' %>"
+          >
+          <small style="color: #7f8c8d;">Le mot de passe doit contenir au moins 6 caractères</small>
+        </div>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn-success">
+            <%= user ? 'Enregistrer les modifications' : 'Créer l\'utilisateur' %>
+          </button>
+          <a href="/users-manage" class="btn btn-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+        username: document.getElementById('username').value,
+        email: document.getElementById('email').value
+      };
+
+      const password = document.getElementById('password').value;
+      if (password) {
+        formData.password = password;
+      }
+
+      const isEdit = <%= user ? 'true' : 'false' %>;
+      const originalEmail = '<%= user ? user.email : '' %>';
+
+      const url = isEdit ? `/users/${encodeURIComponent(originalEmail)}` : '/users';
+      const method = isEdit ? 'PUT' : 'POST';
+
+      try {
+        const response = await fetch(url, {
+          method: method,
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert(data.message);
+          window.location.href = '/users-manage';
+        } else {
+          alert('Erreur: ' + data.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de l\'enregistrement');
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
+

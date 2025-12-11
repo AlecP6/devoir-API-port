@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= user.username %> - Port de Plaisance Russell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <h1>🚢 Port de Plaisance Russell</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Tableau de bord</a></li>
+          <li><a href="/catways">Catways</a></li>
+          <li><a href="/reservations">Réservations</a></li>
+          <li><a href="/users-manage">Utilisateurs</a></li>
+          <li><a href="/api-docs">API Docs</a></li>
+          <li><a href="/logout-web">Déconnexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="/users-manage" class="back-link">← Retour à la liste des utilisateurs</a>
+
+    <div class="card">
+      <h2>👤 <%= user.username %></h2>
+
+      <div class="detail-row">
+        <div class="detail-label">Nom d'utilisateur:</div>
+        <div class="detail-value"><strong><%= user.username %></strong></div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">Email:</div>
+        <div class="detail-value"><%= user.email %></div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">Créé le:</div>
+        <div class="detail-value"><%= new Date(user.createdAt).toLocaleString('fr-FR') %></div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">Modifié le:</div>
+        <div class="detail-value"><%= new Date(user.updatedAt).toLocaleString('fr-FR') %></div>
+      </div>
+
+      <div class="btn-group">
+        <a href="/users-manage/<%= user._id %>/edit" class="btn btn-primary">Modifier</a>
+        <button onclick="deleteUser()" class="btn btn-danger">Supprimer</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    async function deleteUser() {
+      if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) return;
+
+      try {
+        const response = await fetch('/users/<%= encodeURIComponent(user.email) %>', {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert('Utilisateur supprimé avec succès');
+          window.location.href = '/users-manage';
+        } else {
+          alert('Erreur: ' + data.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de la suppression');
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
+

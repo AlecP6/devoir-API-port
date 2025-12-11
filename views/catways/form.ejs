@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= catway ? 'Modifier' : 'Nouveau' %> Catway - Port de Plaisance Russell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <h1>🚢 Port de Plaisance Russell</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Tableau de bord</a></li>
+          <li><a href="/catways">Catways</a></li>
+          <li><a href="/reservations">Réservations</a></li>
+          <li><a href="/users-manage">Utilisateurs</a></li>
+          <li><a href="/api-docs">API Docs</a></li>
+          <li><a href="/logout-web">Déconnexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="/catways" class="back-link">← Retour à la liste des catways</a>
+
+    <div class="card">
+      <h2>⚓ <%= catway ? 'Modifier le catway #' + catway.catwayNumber : 'Nouveau catway' %></h2>
+
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+
+      <form id="catwayForm">
+        <div class="form-group">
+          <label for="catwayNumber">Numéro du catway *</label>
+          <input
+            type="number"
+            id="catwayNumber"
+            name="catwayNumber"
+            value="<%= catway ? catway.catwayNumber : '' %>"
+            <%= catway ? 'readonly' : '' %>
+            required
+            min="1"
+          >
+          <% if (catway) { %>
+            <small style="color: #7f8c8d;">Le numéro ne peut pas être modifié</small>
+          <% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="catwayType">Type *</label>
+          <select id="catwayType" name="catwayType" required <%= catway ? 'disabled' : '' %>>
+            <option value="">Sélectionner un type</option>
+            <option value="short" <%= catway && catway.catwayType === 'short' ? 'selected' : '' %>>Court</option>
+            <option value="long" <%= catway && catway.catwayType === 'long' ? 'selected' : '' %>>Long</option>
+          </select>
+          <% if (catway) { %>
+            <small style="color: #7f8c8d;">Le type ne peut pas être modifié</small>
+          <% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="catwayState">État *</label>
+          <textarea
+            id="catwayState"
+            name="catwayState"
+            required
+            placeholder="Description de l'état du catway"
+          ><%= catway ? catway.catwayState : 'bon état' %></textarea>
+        </div>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn-success">
+            <%= catway ? 'Enregistrer les modifications' : 'Créer le catway' %>
+          </button>
+          <a href="/catways" class="btn btn-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('catwayForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+        catwayNumber: parseInt(document.getElementById('catwayNumber').value),
+        catwayType: document.getElementById('catwayType').value,
+        catwayState: document.getElementById('catwayState').value
+      };
+
+      const isEdit = <%= catway ? 'true' : 'false' %>;
+      const url = isEdit ? `/catways/${formData.catwayNumber}` : '/catways';
+      const method = isEdit ? 'PUT' : 'POST';
+
+      try {
+        const response = await fetch(url, {
+          method: method,
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert(data.message);
+          window.location.href = '/catways';
+        } else {
+          alert('Erreur: ' + data.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de l\'enregistrement');
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
+

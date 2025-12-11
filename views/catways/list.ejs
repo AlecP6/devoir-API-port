@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catways - Port de Plaisance Russell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <h1>🚢 Port de Plaisance Russell</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Tableau de bord</a></li>
+          <li><a href="/catways">Catways</a></li>
+          <li><a href="/reservations">Réservations</a></li>
+          <li><a href="/users-manage">Utilisateurs</a></li>
+          <li><a href="/api-docs">API Docs</a></li>
+          <li><a href="/logout-web">Déconnexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="/dashboard" class="back-link">← Retour au tableau de bord</a>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>⚓ Liste des Catways (<%= catways.length %>)</h2>
+        <a href="/catways/new" class="btn btn-success">+ Nouveau catway</a>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Numéro</th>
+            <th>Type</th>
+            <th>État</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% catways.forEach(catway => { %>
+            <tr>
+              <td><strong>#<%= catway.catwayNumber %></strong></td>
+              <td>
+                <span class="badge <%= catway.catwayType === 'long' ? 'badge-info' : 'badge-success' %>">
+                  <%= catway.catwayType === 'long' ? 'Long' : 'Court' %>
+                </span>
+              </td>
+              <td><%= catway.catwayState %></td>
+              <td>
+                <div class="actions">
+                  <a href="/catways/<%= catway.catwayNumber %>" class="btn action-btn btn-primary">Voir</a>
+                  <a href="/catways/<%= catway.catwayNumber %>/edit" class="btn action-btn btn-secondary">Modifier</a>
+                  <form method="POST" action="/catways/<%= catway.catwayNumber %>?_method=DELETE" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce catway ?')">
+                    <button type="submit" class="btn action-btn btn-danger">Supprimer</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    // Gestion de la suppression via l'API
+    document.querySelectorAll('form[action*="_method=DELETE"]').forEach(form => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!confirm('Êtes-vous sûr de vouloir supprimer ce catway ?')) return;
+
+        const catwayNumber = form.action.match(/\/catways\/(\d+)/)[1];
+
+        try {
+          const response = await fetch(`/catways/${catwayNumber}`, {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            window.location.reload();
+          } else {
+            alert('Erreur: ' + data.message);
+          }
+        } catch (error) {
+          alert('Erreur lors de la suppression');
+          console.error(error);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
